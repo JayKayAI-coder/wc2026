@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Bebas+Neue&family=Roboto:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d0d0d;--surf:#141414;--surf2:#1c1c1c;--surf3:#242424;--surf4:#2e2e2e;
+  --bdr:#2a2a2a;--bdr2:#3a3a3a;--text:#f2f2f2;--muted:#888;--dim:#4a4a4a;
+  --accent:#e8a020;--accent2:#c4860f;--green:#22c55e;--red:#e63946;
+  --gold:#fbbf24;--silver:#94a3b8;--bronze:#b87333;
+  /* Trionda panel colors */
+  --tri-red:#d42b2b;--tri-blue:#1a5bb5;--tri-green:#1a7a40;--tri-gold:#d4a017;
+}
+body{background:var(--bg);color:var(--text);font-family:'Roboto',sans-serif;min-height:100vh;font-size:14px;-webkit-font-smoothing:antialiased}
+button{cursor:pointer}
+input,select{font-family:'Roboto',sans-serif}
+
+/* ══════════════════════════════════
+   HEADER — dark + Trionda SVG ball
+   ══════════════════════════════════ */
+.hdr{
+  background:linear-gradient(90deg,#0a0a0a 0%,#111 40%,#0f0f0f 100%);
+  border-bottom:3px solid var(--accent);
+  padding:.75rem 1rem;
+  display:flex;align-items:center;gap:.9rem;
+  position:sticky;top:0;z-index:200;
+  overflow:hidden;
+}
+/* subtle grain texture via pseudo */
+.hdr::before{
+  content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  pointer-events:none;opacity:.4;
+}
+/* glowing accent stripe top-left */
+.hdr::after{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:linear-gradient(180deg,var(--tri-red),var(--tri-blue),var(--tri-green));
+}
+.hdr-ball{width:46px;height:46px;flex-shrink:0;filter:drop-shadow(0 2px 8px rgba(232,160,32,.35));animation:ball-spin 18s linear infinite;}
+@keyframes ball-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+.hdr-title{font-family:'Bebas Neue',sans-serif;font-size:1.7rem;color:var(--text);letter-spacing:.12em;line-height:1}
+.hdr-sub{font-size:.6rem;color:var(--muted);letter-spacing:.18em;text-transform:uppercase;margin-top:1px}
+.hdr-right{margin-left:auto;display:flex;gap:.5rem;align-items:center}
+
+/* ── TABS ── */
+.tabs{
+  display:flex;background:var(--surf);
+  border-bottom:1px solid var(--bdr);
+  overflow-x:auto;-webkit-overflow-scrolling:touch;
+}
+.tabs::-webkit-scrollbar{height:0}
+.tab{
+  padding:.7rem 1rem;
+  font-family:'Oswald',sans-serif;font-size:.82rem;font-weight:500;
+  letter-spacing:.1em;text-transform:uppercase;
+  cursor:pointer;color:var(--muted);
+  border-bottom:3px solid transparent;
+  white-space:nowrap;transition:all .15s;user-select:none;
+  flex-shrink:0;
+}
+.tab:hover{color:var(--text)}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* ══════════════════════════════════
+   SETUP — Panini sticker book BG
+   ══════════════════════════════════ */
+.setup-wrap{padding:0 0 3rem;max-width:440px;margin:0 auto}
+.setup-hero{position:relative;padding:2.5rem 1.5rem 2rem;margin-bottom:1.25rem;overflow:hidden;min-height:280px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;}
+.setup-hero::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,#7a0000 0%,#c0181c 18%,transparent 38%),linear-gradient(315deg,#0a2d6e 0%,#1352a8 20%,transparent 42%),linear-gradient(225deg,#0a3d20 0%,#156b33 15%,transparent 32%),linear-gradient(160deg,#0f0f0f 30%,#181818 70%,#0f0f0f 100%);z-index:0;}
+.setup-hero::after{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(-55deg,transparent 0px,transparent 28px,rgba(255,255,255,.025) 28px,rgba(255,255,255,.025) 30px);z-index:1;pointer-events:none;}
+.hero-26{position:absolute;z-index:1;font-family:'Bebas Neue',sans-serif;font-size:14rem;color:rgba(255,255,255,.04);letter-spacing:-.02em;top:50%;left:50%;transform:translate(-50%,-54%);pointer-events:none;white-space:nowrap;line-height:1;}
+.hero-foil{position:absolute;bottom:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--tri-red),var(--tri-gold),var(--tri-green),var(--tri-blue),var(--tri-gold),var(--tri-red));background-size:300% 100%;animation:foil-shimmer 3s linear infinite;z-index:3;}
+@keyframes foil-shimmer{0%{background-position:0% 0}100%{background-position:300% 0}}
+.hero-ball{width:110px;height:110px;margin:0 auto .85rem;filter:drop-shadow(0 8px 24px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(232,160,32,.3));animation:hero-bob 4s ease-in-out infinite;}
+@keyframes hero-bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-6px) rotate(4deg)}}
+.hero-content{position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;}
+.hero-title-top{font-family:'Bebas Neue',sans-serif;font-size:.85rem;color:var(--tri-gold);letter-spacing:.35em;text-transform:uppercase}
+.hero-title-main{font-family:'Bebas Neue',sans-serif;font-size:3rem;color:var(--text);letter-spacing:.06em;line-height:.95;text-shadow:0 2px 12px rgba(0,0,0,.8)}
+.hero-title-year{font-family:'Bebas Neue',sans-serif;font-size:3.8rem;color:var(--accent);letter-spacing:-.01em;line-height:.9;text-shadow:0 0 20px rgba(232,160,32,.4),0 2px 8px rgba(0,0,0,.9)}
+.hero-badges{display:flex;gap:.4rem;justify-content:center;margin-top:.75rem;flex-wrap:wrap}
+.hero-badge{padding:.25rem .65rem;border-radius:2px;font-family:'Oswald',sans-serif;font-size:.68rem;font-weight:600;letter-spacing:.1em;text-transform:uppercase;}
+.hb-red{background:var(--tri-red);color:#fff}.hb-blue{background:var(--tri-blue);color:#fff}.hb-green{background:var(--tri-green);color:#fff}
+.sticker-card{position:relative;margin:0 1rem;border-radius:6px;overflow:hidden;background:var(--surf);border:1px solid var(--bdr2);box-shadow:0 4px 24px rgba(0,0,0,.5);}
+.sticker-card-top{height:5px;background:linear-gradient(90deg,var(--tri-red),var(--tri-blue),var(--tri-green));}
+.wc-logo{display:none}
+.setup-hero h2{font-family:'Oswald',sans-serif;font-size:2rem;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.05em;line-height:1}
+.setup-hero p{color:var(--muted);font-size:.82rem;margin-top:.4rem;letter-spacing:.05em;text-transform:uppercase}
+
+/* ── CARD ── */
+.card{background:var(--surf);border:1px solid var(--bdr);border-radius:4px;padding:1.25rem}
+.card-title{
+  font-family:'Oswald',sans-serif;font-size:1rem;font-weight:600;
+  color:var(--accent);margin-bottom:.9rem;
+  text-transform:uppercase;letter-spacing:.08em;
+  border-left:3px solid var(--accent);padding-left:.6rem;
+}
+.field{margin-bottom:.85rem}
+.field label{display:block;font-size:.65rem;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin-bottom:.35rem;font-family:'Oswald',sans-serif}
+.field input{
+  width:100%;background:var(--surf2);border:1px solid var(--bdr2);
+  border-radius:3px;padding:.65rem .85rem;
+  color:var(--text);font-size:.92rem;outline:none;
+  transition:border-color .15s;
+}
+.field input:focus{border-color:var(--accent)}
+
+/* ── BUTTONS ── */
+.btn{
+  padding:.6rem 1.2rem;border-radius:3px;border:none;
+  font-family:'Oswald',sans-serif;font-size:.9rem;font-weight:600;
+  letter-spacing:.1em;text-transform:uppercase;
+  transition:all .15s;display:inline-flex;align-items:center;gap:.4rem;cursor:pointer;
+}
+.btn-acc{background:var(--accent);color:#000}.btn-acc:hover{background:var(--accent2)}
+.btn-out{background:transparent;color:var(--text);border:1px solid var(--bdr2)}.btn-out:hover{border-color:var(--muted)}
+.btn-ghost{background:transparent;color:var(--muted);border:1px solid var(--bdr);font-size:.75rem;padding:.35rem .7rem}.btn-ghost:hover{color:var(--text);border-color:var(--bdr2)}
+.btn-danger{background:var(--red);color:#fff}.btn-danger:hover{background:#c53030}
+.btn-success{background:var(--green);color:#000;padding:.3rem .7rem;font-size:.8rem}.btn-success:hover{background:#16a34a}
+
+.divider{text-align:center;color:var(--dim);font-size:.72rem;margin:.9rem 0;position:relative;letter-spacing:.1em;text-transform:uppercase}
+.divider::before{content:'';position:absolute;top:50%;left:0;right:0;height:1px;background:var(--bdr)}
+.divider span{background:var(--surf);padding:0 .6rem;position:relative}
+.user-chips{display:flex;flex-wrap:wrap;gap:.4rem}
+.chip{
+  padding:.3rem .75rem;border-radius:2px;
+  border:1px solid var(--bdr2);background:var(--surf2);
+  color:var(--muted);font-size:.78rem;font-family:'Oswald',sans-serif;
+  font-weight:500;letter-spacing:.06em;text-transform:uppercase;
+  transition:all .15s;cursor:pointer;
+}
+.chip:hover{border-color:var(--accent);color:var(--accent)}
+
+/* ── MAIN LAYOUT ── */
+.content{padding:.75rem .75rem 2rem}
+
+/* ── USER BAR ── */
+.ubar{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-left:3px solid var(--accent);
+  border-radius:3px;padding:.65rem .9rem;
+  display:flex;align-items:center;gap:.75rem;margin-bottom:.85rem;
+}
+.avatar{
+  border-radius:2px;background:var(--accent);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Oswald',sans-serif;font-weight:700;color:#000;
+  flex-shrink:0;width:34px;height:34px;font-size:.95rem;
+}
+.uname{font-family:'Oswald',sans-serif;font-weight:600;font-size:.95rem;letter-spacing:.04em;text-transform:uppercase}
+.usub{font-size:.72rem;color:var(--muted);margin-top:1px}
+.prog-wrap{background:var(--surf3);border-radius:1px;height:3px;width:120px;overflow:hidden;margin-top:4px}
+.prog-fill{height:3px;background:var(--accent);border-radius:1px;transition:width .4s}
+
+/* ── FILTER BAR ── */
+.fbar{display:flex;gap:.4rem;overflow-x:auto;padding-bottom:2px;margin-bottom:.85rem;-webkit-overflow-scrolling:touch}
+.fbar::-webkit-scrollbar{height:0}
+.fbtn{
+  padding:.35rem .75rem;border-radius:2px;
+  border:1px solid var(--bdr);background:var(--surf);
+  color:var(--dim);font-size:.78rem;
+  font-family:'Oswald',sans-serif;font-weight:500;
+  letter-spacing:.08em;text-transform:uppercase;
+  white-space:nowrap;transition:all .15s;flex-shrink:0;cursor:pointer;
+}
+.fbtn:hover{border-color:var(--bdr2);color:var(--muted)}
+.fbtn.on{background:var(--accent);color:#000;border-color:var(--accent)}
+
+/* ── MATCH CARD ── */
+.matches-list{display:flex;flex-direction:column;gap:.4rem}
+.mc{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:3px;padding:.75rem .9rem;
+  transition:border-color .15s;position:relative;
+}
+.mc::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:transparent;border-radius:3px 0 0 3px;transition:background .15s}
+.mc:hover::before{background:var(--accent)}
+.mc.locked{opacity:.6}
+.mc.has-result::before{background:var(--green)}
+.mc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:.5rem}
+.mc-date{font-size:.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:.09em;font-family:'Oswald',sans-serif}
+.lock-badge{
+  display:inline-flex;align-items:center;gap:.2rem;
+  background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.25);
+  border-radius:2px;padding:.1rem .4rem;
+  font-size:.62rem;color:var(--red);
+  font-family:'Oswald',sans-serif;font-weight:600;letter-spacing:.06em;
+}
+.mc-row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem}
+.team{display:flex;align-items:center;gap:.4rem;min-width:0}
+.team.r{justify-content:flex-end;flex-direction:row-reverse}
+.flag{font-size:1.1rem;flex-shrink:0}
+.tname{font-family:'Oswald',sans-serif;font-weight:500;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:.02em}
+.scores{display:flex;align-items:center;gap:.3rem;flex-shrink:0}
+.si{
+  width:34px;height:34px;
+  background:var(--surf2);border:1px solid var(--bdr2);
+  border-radius:3px;color:var(--text);
+  font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:600;
+  text-align:center;outline:none;-moz-appearance:textfield;
+  transition:border-color .15s;
+}
+.si::-webkit-outer-spin-button,.si::-webkit-inner-spin-button{-webkit-appearance:none}
+.si:focus{border-color:var(--accent)}
+.si.hv{border-color:rgba(232,160,32,.5);background:rgba(232,160,32,.05)}
+.si:disabled{opacity:.5;cursor:not-allowed}
+.sep{color:var(--dim);font-weight:700;font-size:1rem;font-family:'Oswald',sans-serif}
+.mc-save{font-size:.68rem;color:var(--green);text-align:center;margin-top:.3rem;height:13px;opacity:0;transition:opacity .3s;font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.mc-save.show{opacity:1}
+.mc-pts{font-size:.7rem;font-weight:700;padding:.12rem .4rem;border-radius:2px;font-family:'Oswald',sans-serif;letter-spacing:.05em;text-transform:uppercase}
+.mc-pts.exact{background:rgba(34,197,94,.15);color:var(--green)}
+.mc-pts.result{background:rgba(232,160,32,.15);color:var(--accent)}
+.mc-pts.wrong{background:rgba(239,68,68,.1);color:var(--red)}
+.mc-actual{
+  display:flex;align-items:center;gap:.4rem;
+  margin-top:.5rem;padding-top:.5rem;
+  border-top:1px solid var(--bdr);flex-wrap:wrap;
+}
+.asi{
+  width:30px;height:27px;background:var(--surf3);
+  border:1px solid var(--bdr2);border-radius:2px;
+  color:var(--green);font-family:'Oswald',sans-serif;
+  font-size:.95rem;font-weight:700;text-align:center;
+  outline:none;-moz-appearance:textfield;
+}
+.asi::-webkit-outer-spin-button,.asi::-webkit-inner-spin-button{-webkit-appearance:none}
+.asi:focus{border-color:var(--green)}
+
+/* ── SECTION HEADER ── */
+.sec-hdr{display:flex;align-items:center;gap:.6rem;margin-bottom:.6rem;margin-top:1rem;flex-wrap:wrap}
+.sec-hdr:first-child{margin-top:0}
+.gbadge{
+  background:var(--accent);color:#000;
+  font-family:'Oswald',sans-serif;font-size:.72rem;font-weight:700;
+  padding:.18rem .5rem;border-radius:2px;letter-spacing:.08em;flex-shrink:0;
+}
+.sec-hdr h3{font-family:'Oswald',sans-serif;font-size:.9rem;font-weight:500;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.sec-count{margin-left:auto;font-size:.72rem;color:var(--dim);font-family:'Oswald',sans-serif;letter-spacing:.06em}
+
+/* ── LEADERBOARD ── */
+.lboard{display:flex;flex-direction:column;gap:.4rem}
+.lrow{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:3px;padding:.75rem .9rem;
+  display:grid;grid-template-columns:2.2rem 1fr auto;
+  align-items:center;gap:.65rem;
+  transition:border-color .15s;
+  position:relative;overflow:hidden;
+}
+.lrow::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.lrow.p1::after{background:var(--gold)}
+.lrow.p2::after{background:var(--silver)}
+.lrow.p3::after{background:var(--bronze)}
+.lrow.me{border-color:var(--accent)}
+.lrow.me::after{background:var(--accent)}
+.rank{font-family:'Oswald',sans-serif;font-size:1.1rem;font-weight:700;color:var(--dim);text-align:center}
+.rank.g{color:var(--gold)}.rank.s{color:var(--silver)}.rank.b{color:var(--bronze)}
+.lname{font-family:'Oswald',sans-serif;font-weight:600;font-size:.92rem;text-transform:uppercase;letter-spacing:.04em}
+.lsub{font-size:.7rem;color:var(--muted);margin-top:1px}
+.pts-badge{
+  background:var(--accent);color:#000;
+  font-family:'Oswald',sans-serif;font-size:.92rem;font-weight:700;
+  padding:.2rem .6rem;border-radius:2px;
+  letter-spacing:.05em;text-align:center;
+}
+.pts-badge.zero{background:var(--surf3);color:var(--dim)}
+
+/* ── CHAMPION ── */
+.champ-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:.35rem;margin-top:.75rem}
+.ct{
+  padding:.45rem;border:1px solid var(--bdr);border-radius:3px;
+  cursor:pointer;text-align:center;transition:all .15s;
+  font-size:.72rem;line-height:1.3;font-family:'Oswald',sans-serif;
+  letter-spacing:.03em;
+}
+.ct:hover{border-color:var(--accent);background:var(--surf2)}
+.ct.sel{border-color:var(--accent);background:rgba(232,160,32,.1);color:var(--accent)}
+.cf{font-size:1.25rem;display:block;margin-bottom:.15rem}
+
+/* ── RULES ── */
+.srow{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--bdr)}
+.srow:last-child{border:none}
+.slabel{font-size:.82rem;color:var(--muted)}
+.spts{font-family:'Oswald',sans-serif;font-size:.95rem;font-weight:700;color:var(--accent)}
+
+/* ── NOTICES ── */
+.notice{
+  background:var(--surf2);border:1px solid var(--bdr);
+  border-left:3px solid var(--accent);
+  border-radius:3px;padding:.65rem .9rem;
+  font-size:.78rem;color:var(--muted);line-height:1.6;margin-bottom:.85rem;
+}
+.notice strong{color:var(--accent)}
+.notice-red{border-left-color:var(--red)}.notice-red strong{color:var(--red)}
+.notice-green{border-left-color:var(--green)}.notice-green strong{color:var(--green)}
+
+/* ── KNOCKOUT ── */
+.ko-label{
+  font-family:'Oswald',sans-serif;font-size:.78rem;font-weight:700;
+  text-transform:uppercase;letter-spacing:.12em;color:var(--accent);
+  margin:1rem 0 .5rem;padding:.3rem .7rem;
+  background:var(--surf);border-left:3px solid var(--accent);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.ko-match{
+  background:var(--surf);border:1px solid var(--bdr);
+  border-radius:3px;padding:.65rem .85rem;
+  display:flex;align-items:center;gap:.6rem;margin-bottom:.35rem;
+  transition:border-color .15s;
+}
+.ko-match:hover{border-color:var(--bdr2)}
+.ko-teams{flex:1;min-width:0}
+.ko-team{display:flex;align-items:center;gap:.35rem;padding:.18rem 0}
+.ko-team:first-child{border-bottom:1px solid var(--bdr)}
+.ko-flag{font-size:.95rem;flex-shrink:0}
+.ko-name{font-family:'Oswald',sans-serif;font-weight:500;font-size:.88rem;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.02em}
+.ko-si{
+  width:28px;height:25px;background:var(--surf2);
+  border:1px solid var(--bdr2);border-radius:2px;
+  color:var(--text);font-family:'Oswald',sans-serif;
+  font-size:.9rem;font-weight:700;text-align:center;
+  outline:none;-moz-appearance:textfield;
+}
+.ko-si::-webkit-outer-spin-button,.ko-si::-webkit-inner-spin-button{-webkit-appearance:none}
+.ko-si:focus{border-color:var(--accent)}.ko-si.hv{border-color:rgba(232,160,32,.5)}
+.ko-date{font-size:.62rem;color:var(--dim);text-transform:uppercase;letter-spacing:.06em;flex-shrink:0;text-align:right;min-width:40px;font-family:'Oswald',sans-serif}
+
+/* ── ADMIN ── */
+.admin-badge{
+  background:rgba(139,92,246,.15);border:1px solid rgba(139,92,246,.3);
+  border-radius:2px;padding:.15rem .55rem;
+  font-size:.68rem;font-family:'Oswald',sans-serif;font-weight:600;
+  color:#a78bfa;letter-spacing:.08em;text-transform:uppercase;
+}
+
+/* ── TOAST ── */
+#toast{
+  position:fixed;bottom:1.25rem;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--surf3);border:1px solid var(--bdr2);
+  border-left:3px solid var(--accent);
+  border-radius:3px;padding:.55rem 1.1rem;
+  font-size:.8rem;font-family:'Oswald',sans-serif;letter-spacing:.06em;text-transform:uppercase;
+  z-index:999;transition:transform .25s;pointer-events:none;white-space:nowrap;
+}
+#toast.show{transform:translateX(-50%) translateY(0)}
+#toast.ok{border-left-color:var(--green);color:var(--green)}
+#toast.err{border-left-color:var(--red);color:var(--red)}
+
+/* ── SCROLL ── */
+.scroll-area{max-height:62vh;overflow-y:auto;padding-right:.2rem}
+.scroll-area::-webkit-scrollbar{width:3px}
+.scroll-area::-webkit-scrollbar-thumb{background:var(--bdr2);border-radius:2px}
+.empty-state{text-align:center;padding:2.5rem 1rem;color:var(--dim);font-size:.85rem;font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.08em}
+</style>
+</head>
+<body>
+<div class="hdr">
+  <!-- TRIONDA SVG Ball -->
+  <svg class="hdr-ball" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <radialGradient id="hbg" cx="38%" cy="32%" r="65%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="70%" stop-color="#f0f0ee"/>
+        <stop offset="100%" stop-color="#d8d8d4"/>
+      </radialGradient>
+      <radialGradient id="hsh" cx="62%" cy="68%" r="50%">
+        <stop offset="0%" stop-color="rgba(0,0,0,.18)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="hhl" cx="30%" cy="25%" r="35%">
+        <stop offset="0%" stop-color="rgba(255,255,255,.9)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+      <clipPath id="hclp"><circle cx="50" cy="50" r="47"/></clipPath>
+    </defs>
+    <!-- sphere base -->
+    <circle cx="50" cy="50" r="47" fill="url(#hbg)"/>
+    <!-- shadow -->
+    <circle cx="50" cy="50" r="47" fill="url(#hsh)" clip-path="url(#hclp)"/>
+    <!-- RED panel — left wave -->
+    <path clip-path="url(#hclp)" d="M3,35 Q12,18 24,14 Q36,12 42,22 Q46,30 44,40 Q42,50 38,56 Q32,62 24,66 Q14,68 6,62 Q0,55 3,42Z" fill="#e8151a"/>
+    <!-- adidas 3-stripes on red -->
+    <path clip-path="url(#hclp)" d="M8,28 L14,22 L16,24 L10,30Z" fill="#b8000a" opacity=".7"/>
+    <path clip-path="url(#hclp)" d="M13,32 L19,26 L21,28 L15,34Z" fill="#b8000a" opacity=".7"/>
+    <path clip-path="url(#hclp)" d="M18,36 L24,30 L26,32 L20,38Z" fill="#b8000a" opacity=".7"/>
+    <!-- NAVY panel — upper right -->
+    <path clip-path="url(#hclp)" d="M52,5 Q65,3 76,8 Q86,14 90,26 Q92,36 88,44 Q82,52 72,54 Q62,56 54,48 Q48,40 48,28 Q48,14 52,5Z" fill="#1a2d8e"/>
+    <!-- SKY BLUE panel — right, large -->
+    <path clip-path="url(#hclp)" d="M72,54 Q84,52 92,60 Q98,68 96,78 Q92,88 82,94 Q68,100 54,96 Q44,90 44,80 Q44,68 52,62 Q60,56 72,54Z" fill="#1ab0e8"/>
+    <!-- star texture on blue -->
+    <text x="68" y="72" font-size="6" fill="rgba(255,255,255,.4)" text-anchor="middle">★</text>
+    <text x="78" y="66" font-size="4" fill="rgba(255,255,255,.35)" text-anchor="middle">★</text>
+    <text x="60" y="82" font-size="4" fill="rgba(255,255,255,.35)" text-anchor="middle">★</text>
+    <text x="76" y="80" font-size="5" fill="rgba(255,255,255,.3)" text-anchor="middle">★</text>
+    <!-- GREEN panel — bottom strip -->
+    <path clip-path="url(#hclp)" d="M10,72 Q6,80 8,88 Q18,98 34,100 Q22,94 18,84 Q14,78 10,72Z" fill="#12b040"/>
+    <path clip-path="url(#hclp)" d="M36,88 Q44,96 56,98 Q44,92 40,84 Q38,80 36,88Z" fill="#12b040"/>
+    <!-- SEAMS — thick dark curved lines matching real ball -->
+    <!-- main vertical seam -->
+    <path clip-path="url(#hclp)" d="M44,6 Q46,28 44,50 Q42,68 44,90" stroke="#1a1a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- main horizontal seam -->
+    <path clip-path="url(#hclp)" d="M6,52 Q28,48 50,50 Q70,52 94,50" stroke="#1a1a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <!-- diagonal seam upper-right -->
+    <path clip-path="url(#hclp)" d="M50,50 Q62,38 78,28 Q88,22 96,18" stroke="#1a1a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <!-- diagonal seam lower -->
+    <path clip-path="url(#hclp)" d="M50,50 Q40,64 32,78 Q22,90 14,96" stroke="#1a1a1a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+    <!-- WC trophy tiny on blue -->
+    <text x="72" y="62" font-size="5" fill="white" opacity=".7" text-anchor="middle">🏆</text>
+    <!-- highlight -->
+    <circle cx="50" cy="50" r="47" fill="url(#hhl)"/>
+    <!-- outer stroke -->
+    <circle cx="50" cy="50" r="47" fill="none" stroke="rgba(0,0,0,.15)" stroke-width=".8"/>
+  </svg>
+  <div>
+    <div class="hdr-title">World Cup 2026</div>
+    <div class="hdr-sub">Prediction League · USA · Canada · Mexico</div>
+  </div>
+</div>
+<div id="app"></div>
+<div id="toast"></div>
+
+<script>
+const FLAGS={
+  'Mexico':'🇲🇽','South Africa':'🇿🇦','Korea Republic':'🇰🇷','Czechia':'🇨🇿',
+  'Canada':'🇨🇦','Bosnia and Herzegovina':'🇧🇦','Qatar':'🇶🇦','Switzerland':'🇨🇭',
+  'Brazil':'🇧🇷','Morocco':'🇲🇦','Haiti':'🇭🇹','Scotland':'🏴󠁧󠁢󠁳󠁣󠁴󠁿',
+  'United States':'🇺🇸','Paraguay':'🇵🇾','Australia':'🇦🇺','Türkiye':'🇹🇷',
+  'Germany':'🇩🇪','Curaçao':'🇨🇼','Ivory Coast':'🇨🇮','Ecuador':'🇪🇨',
+  'Netherlands':'🇳🇱','Japan':'🇯🇵','Sweden':'🇸🇪','Tunisia':'🇹🇳',
+  'Belgium':'🇧🇪','Egypt':'🇪🇬','Iran':'🇮🇷','New Zealand':'🇳🇿',
+  'Spain':'🇪🇸','Cape Verde':'🇨🇻','Saudi Arabia':'🇸🇦','Uruguay':'🇺🇾',
+  'France':'🇫🇷','Senegal':'🇸🇳','Iraq':'🇮🇶','Norway':'🇳🇴',
+  'Argentina':'🇦🇷','Algeria':'🇩🇿','Austria':'🇦🇹','Jordan':'🇯🇴',
+  'Portugal':'🇵🇹','DR Congo':'🇨🇩','Uzbekistan':'🇺🇿','Colombia':'🇨🇴',
+  'England':'🏴󠁧󠁢󠁥󠁮󠁧󠁿','Croatia':'🇭🇷','Ghana':'🇬🇭','Panama':'🇵🇦'
+};
+const fl=t=>FLAGS[t]||'🏳️';
+const ALL_TEAMS=Object.keys(FLAGS);
+
+// ── CORRECT TIMESTAMPS (EDT = UTC-4) ──────────────────────
+const TS={
+  'A1':1781204400000,'A2':1781229600000,
+  'A3':1781798400000,'A4':1781838000000,
+  'A5':1782349200000,'A6':1782349200000,
+  'B1':1781290800000,'B2':1781377200000,
+  'B3':1781820000000,'B4':1781895600000,
+  'B5':1782414000000,'B6':1782424800000,
+  'C1':1781388000000,'C2':1781398800000,
+  'C3':1781906400000,'C4':1781982000000,
+  'C5':1782500400000,'C6':1782511200000,
+  'D1':1781312400000,'D2':1781398800000,
+  'D3':1781917200000,'D4':1781992800000,
+  'D5':1782522000000,'D6':1782522000000,
+  'E1':1781377200000,'E2':1781463600000,
+  'E3':1782003600000,'E4':1781992800000,
+  'E5':1782414000000,'E6':1782435600000,
+  'F1':1781474400000,'F2':1781485200000,
+  'F3':1781971200000,'F4':1782068400000,
+  'F5':1782489600000,'F6':1782500400000,
+  'G1':1781550000000,'G2':1781560800000,
+  'G3':1782079200000,'G4':1782154800000,
+  'G5':1782522000000,'G6':1782522000000,
+  'H1':1781571600000,'H2':1781571600000,
+  'H3':1782090000000,'H4':1782165600000,
+  'H5':1782522000000,'H6':1782522000000,
+  'I1':1781636400000,'I2':1781647200000,
+  'I3':1782176400000,'I4':1782176400000,
+  'I5':1782576000000,'I6':1782586800000,
+  'J1':1781658000000,'J2':1781722800000,
+  'J3':1782154800000,'J4':1782241200000,
+  'J5':1782597600000,'J6':1782597600000,
+  'K1':1781733600000,'K2':1781744400000,
+  'K3':1782252000000,'K4':1782327600000,
+  'K5':1782608400000,'K6':1782608400000,
+  'L1':1781712000000,'L2':1781809200000,
+  'L3':1782262800000,'L4':1782338400000,
+  'L5':1782608400000,'L6':1782608400000,
+};
+
+const GROUPS={
+  A:{teams:['Mexico','South Africa','Korea Republic','Czechia'],matches:[
+    {id:'A1',date:'Jun 11 · 3pm ET',h:'Mexico',a:'South Africa'},
+    {id:'A2',date:'Jun 11 · 10pm ET',h:'Korea Republic',a:'Czechia'},
+    {id:'A3',date:'Jun 18 · 12pm ET',h:'Czechia',a:'South Africa'},
+    {id:'A4',date:'Jun 18 · 11pm ET',h:'Mexico',a:'Korea Republic'},
+    {id:'A5',date:'Jun 24 · 9pm ET',h:'Czechia',a:'Mexico'},
+    {id:'A6',date:'Jun 24 · 9pm ET',h:'South Africa',a:'Korea Republic'},
+  ]},
+  B:{teams:['Canada','Bosnia and Herzegovina','Qatar','Switzerland'],matches:[
+    {id:'B1',date:'Jun 12 · 3pm ET',h:'Canada',a:'Bosnia and Herzegovina'},
+    {id:'B2',date:'Jun 13 · 3pm ET',h:'Qatar',a:'Switzerland'},
+    {id:'B3',date:'Jun 18 · 6pm ET',h:'Switzerland',a:'Canada'},
+    {id:'B4',date:'Jun 19 · 3pm ET',h:'Bosnia and Herzegovina',a:'Qatar'},
+    {id:'B5',date:'Jun 25 · 3pm ET',h:'Bosnia and Herzegovina',a:'Switzerland'},
+    {id:'B6',date:'Jun 25 · 6pm ET',h:'Canada',a:'Qatar'},
+  ]},
+  C:{teams:['Brazil','Morocco','Haiti','Scotland'],matches:[
+    {id:'C1',date:'Jun 13 · 6pm ET',h:'Brazil',a:'Morocco'},
+    {id:'C2',date:'Jun 13 · 9pm ET',h:'Haiti',a:'Scotland'},
+    {id:'C3',date:'Jun 19 · 6pm ET',h:'Scotland',a:'Brazil'},
+    {id:'C4',date:'Jun 20 · 3pm ET',h:'Morocco',a:'Haiti'},
+    {id:'C5',date:'Jun 26 · 3pm ET',h:'Morocco',a:'Scotland'},
+    {id:'C6',date:'Jun 26 · 6pm ET',h:'Brazil',a:'Haiti'},
+  ]},
+  D:{teams:['United States','Paraguay','Australia','Türkiye'],matches:[
+    {id:'D1',date:'Jun 12 · 9pm ET',h:'United States',a:'Paraguay'},
+    {id:'D2',date:'Jun 13 · 9pm ET',h:'Australia',a:'Türkiye'},
+    {id:'D3',date:'Jun 19 · 9pm ET',h:'Türkiye',a:'United States'},
+    {id:'D4',date:'Jun 20 · 6pm ET',h:'Paraguay',a:'Australia'},
+    {id:'D5',date:'Jun 26 · 9pm ET',h:'Türkiye',a:'Paraguay'},
+    {id:'D6',date:'Jun 26 · 9pm ET',h:'United States',a:'Australia'},
+  ]},
+  E:{teams:['Germany','Curaçao','Ivory Coast','Ecuador'],matches:[
+    {id:'E1',date:'Jun 13 · 3pm ET',h:'Germany',a:'Ecuador'},
+    {id:'E2',date:'Jun 14 · 3pm ET',h:'Ivory Coast',a:'Curaçao'},
+    {id:'E3',date:'Jun 20 · 9pm ET',h:'Curaçao',a:'Germany'},
+    {id:'E4',date:'Jun 20 · 6pm ET',h:'Ecuador',a:'Ivory Coast'},
+    {id:'E5',date:'Jun 25 · 3pm ET',h:'Ecuador',a:'Curaçao'},
+    {id:'E6',date:'Jun 25 · 9pm ET',h:'Germany',a:'Ivory Coast'},
+  ]},
+  F:{teams:['Netherlands','Japan','Sweden','Tunisia'],matches:[
+    {id:'F1',date:'Jun 14 · 6pm ET',h:'Netherlands',a:'Sweden'},
+    {id:'F2',date:'Jun 14 · 9pm ET',h:'Japan',a:'Tunisia'},
+    {id:'F3',date:'Jun 20 · 12pm ET',h:'Sweden',a:'Japan'},
+    {id:'F4',date:'Jun 21 · 3pm ET',h:'Tunisia',a:'Netherlands'},
+    {id:'F5',date:'Jun 26 · 12pm ET',h:'Tunisia',a:'Sweden'},
+    {id:'F6',date:'Jun 26 · 3pm ET',h:'Netherlands',a:'Japan'},
+  ]},
+  G:{teams:['Belgium','Egypt','Iran','New Zealand'],matches:[
+    {id:'G1',date:'Jun 15 · 3pm ET',h:'Belgium',a:'Egypt'},
+    {id:'G2',date:'Jun 15 · 6pm ET',h:'Iran',a:'New Zealand'},
+    {id:'G3',date:'Jun 21 · 6pm ET',h:'New Zealand',a:'Belgium'},
+    {id:'G4',date:'Jun 22 · 3pm ET',h:'Egypt',a:'Iran'},
+    {id:'G5',date:'Jun 26 · 9pm ET',h:'Egypt',a:'New Zealand'},
+    {id:'G6',date:'Jun 26 · 9pm ET',h:'Belgium',a:'Iran'},
+  ]},
+  H:{teams:['Spain','Cape Verde','Saudi Arabia','Uruguay'],matches:[
+    {id:'H1',date:'Jun 15 · 9pm ET',h:'Spain',a:'Uruguay'},
+    {id:'H2',date:'Jun 15 · 9pm ET',h:'Saudi Arabia',a:'Cape Verde'},
+    {id:'H3',date:'Jun 21 · 9pm ET',h:'Cape Verde',a:'Spain'},
+    {id:'H4',date:'Jun 22 · 6pm ET',h:'Uruguay',a:'Saudi Arabia'},
+    {id:'H5',date:'Jun 26 · 9pm ET',h:'Uruguay',a:'Cape Verde'},
+    {id:'H6',date:'Jun 26 · 9pm ET',h:'Spain',a:'Saudi Arabia'},
+  ]},
+  I:{teams:['France','Senegal','Iraq','Norway'],matches:[
+    {id:'I1',date:'Jun 16 · 3pm ET',h:'France',a:'Iraq'},
+    {id:'I2',date:'Jun 16 · 6pm ET',h:'Senegal',a:'Norway'},
+    {id:'I3',date:'Jun 22 · 9pm ET',h:'Norway',a:'France'},
+    {id:'I4',date:'Jun 22 · 9pm ET',h:'Iraq',a:'Senegal'},
+    {id:'I5',date:'Jun 27 · 12pm ET',h:'Iraq',a:'Norway'},
+    {id:'I6',date:'Jun 27 · 3pm ET',h:'France',a:'Senegal'},
+  ]},
+  J:{teams:['Argentina','Algeria','Austria','Jordan'],matches:[
+    {id:'J1',date:'Jun 16 · 9pm ET',h:'Argentina',a:'Algeria'},
+    {id:'J2',date:'Jun 17 · 3pm ET',h:'Austria',a:'Jordan'},
+    {id:'J3',date:'Jun 22 · 3pm ET',h:'Jordan',a:'Argentina'},
+    {id:'J4',date:'Jun 23 · 3pm ET',h:'Algeria',a:'Austria'},
+    {id:'J5',date:'Jun 27 · 6pm ET',h:'Algeria',a:'Jordan'},
+    {id:'J6',date:'Jun 27 · 6pm ET',h:'Argentina',a:'Austria'},
+  ]},
+  K:{teams:['Portugal','DR Congo','Uzbekistan','Colombia'],matches:[
+    {id:'K1',date:'Jun 17 · 6pm ET',h:'Portugal',a:'Colombia'},
+    {id:'K2',date:'Jun 17 · 9pm ET',h:'Uzbekistan',a:'DR Congo'},
+    {id:'K3',date:'Jun 23 · 6pm ET',h:'DR Congo',a:'Portugal'},
+    {id:'K4',date:'Jun 24 · 3pm ET',h:'Colombia',a:'Uzbekistan'},
+    {id:'K5',date:'Jun 27 · 9pm ET',h:'Colombia',a:'DR Congo'},
+    {id:'K6',date:'Jun 27 · 9pm ET',h:'Portugal',a:'Uzbekistan'},
+  ]},
+  L:{teams:['England','Croatia','Ghana','Panama'],matches:[
+    {id:'L1',date:'Jun 17 · 12pm ET',h:'England',a:'Panama'},
+    {id:'L2',date:'Jun 18 · 3pm ET',h:'Croatia',a:'Ghana'},
+    {id:'L3',date:'Jun 23 · 9pm ET',h:'Ghana',a:'England'},
+    {id:'L4',date:'Jun 24 · 6pm ET',h:'Panama',a:'Croatia'},
+    {id:'L5',date:'Jun 27 · 9pm ET',h:'Panama',a:'Ghana'},
+    {id:'L6',date:'Jun 27 · 9pm ET',h:'England',a:'Croatia'},
+  ]},
+};
+
+const KO_ROUNDS=[
+  {id:'r32',label:'Round of 32',date:'Jul 1–5',matches:[
+    {id:'R1',h:'Winner A',a:'Runner-up B',date:'Jul 1'},{id:'R2',h:'Winner C',a:'3rd Best',date:'Jul 1'},
+    {id:'R3',h:'Winner B',a:'Runner-up A',date:'Jul 2'},{id:'R4',h:'Winner D',a:'3rd Best',date:'Jul 2'},
+    {id:'R5',h:'Winner E',a:'Runner-up F',date:'Jul 2'},{id:'R6',h:'Winner G',a:'3rd Best',date:'Jul 2'},
+    {id:'R7',h:'Winner F',a:'Runner-up E',date:'Jul 3'},{id:'R8',h:'Winner H',a:'3rd Best',date:'Jul 3'},
+    {id:'R9',h:'Winner I',a:'Runner-up J',date:'Jul 3'},{id:'R10',h:'Winner K',a:'3rd Best',date:'Jul 3'},
+    {id:'R11',h:'Winner J',a:'Runner-up I',date:'Jul 4'},{id:'R12',h:'Winner L',a:'3rd Best',date:'Jul 4'},
+    {id:'R13',h:'Runner-up C',a:'Runner-up D',date:'Jul 4'},{id:'R14',h:'Runner-up G',a:'Runner-up H',date:'Jul 5'},
+    {id:'R15',h:'Runner-up K',a:'Runner-up L',date:'Jul 5'},{id:'R16',h:'Runner-up E/F',a:'Runner-up I/J',date:'Jul 5'},
+  ]},
+  {id:'r16',label:'Round of 16',date:'Jul 6–8',matches:[
+    {id:'X1',h:'Win R1',a:'Win R2',date:'Jul 6'},{id:'X2',h:'Win R3',a:'Win R4',date:'Jul 6'},
+    {id:'X3',h:'Win R5',a:'Win R6',date:'Jul 7'},{id:'X4',h:'Win R7',a:'Win R8',date:'Jul 7'},
+    {id:'X5',h:'Win R9',a:'Win R10',date:'Jul 8'},{id:'X6',h:'Win R11',a:'Win R12',date:'Jul 8'},
+    {id:'X7',h:'Win R13',a:'Win R14',date:'Jul 8'},{id:'X8',h:'Win R15',a:'Win R16',date:'Jul 8'},
+  ]},
+  {id:'qf',label:'Quarter-Finals',date:'Jul 9–11',matches:[
+    {id:'Q1',h:'Win X1',a:'Win X2',date:'Jul 9'},{id:'Q2',h:'Win X3',a:'Win X4',date:'Jul 10'},
+    {id:'Q3',h:'Win X5',a:'Win X6',date:'Jul 11'},{id:'Q4',h:'Win X7',a:'Win X8',date:'Jul 11'},
+  ]},
+  {id:'sf',label:'Semi-Finals',date:'Jul 14–15',matches:[
+    {id:'S1',h:'Win Q1',a:'Win Q2',date:'Jul 14'},{id:'S2',h:'Win Q3',a:'Win Q4',date:'Jul 15'},
+  ]},
+  {id:'tp',label:'3rd Place',date:'Jul 18',matches:[
+    {id:'T1',h:'Loser S1',a:'Loser S2',date:'Jul 18'},
+  ]},
+  {id:'fin',label:'The Final',date:'Jul 19 · MetLife, NY',matches:[
+    {id:'F1ko',h:'Win S1',a:'Win S2',date:'Jul 19'},
+  ]},
+];
+
+const SCORING={exact:3,result:1,champ:5};
+const ADMIN_PW='wc2026admin';
+const SK_PREDS='wc26v5_preds',SK_USERS='wc26v5_users',SK_CHAMPS='wc26v5_champs',SK_RESULTS='wc26v5_results';
+
+let me=null,isAdmin=false,tab='predict',grp='A',koRound='r32';
+let preds={},users={},champs={},results={};
+let saveQ={};
+
+// ── STORAGE ──────────────────────────────────────────────
+async function loadAll(){
+  const load=async k=>{
+    try{const r=await window.storage.get(k,true);return r&&r.value?JSON.parse(r.value):{}}
+    catch{return{}}
+  };
+  [preds,users,champs,results]=await Promise.all([load(SK_PREDS),load(SK_USERS),load(SK_CHAMPS),load(SK_RESULTS)]);
+}
+async function setKey(k,v){
+  try{await window.storage.set(k,JSON.stringify(v),true)}
+  catch{toast('Save failed — check connection','err')}
+}
+
+// ── SCORING LOGIC ─────────────────────────────────────────
+function scoreMatch(pred,actual){
+  if(!pred||!actual||actual.h===undefined||actual.a===undefined)return null;
+  const ph=parseInt(pred.h),pa=parseInt(pred.a),ah=parseInt(actual.h),aa=parseInt(actual.a);
+  if(isNaN(ph)||isNaN(pa)||isNaN(ah)||isNaN(aa))return null;
+  if(ph===ah&&pa===aa)return{pts:SCORING.exact,type:'exact'};
+  if(Math.sign(ph-pa)===Math.sign(ah-aa))return{pts:SCORING.result,type:'result'};
+  return{pts:0,type:'wrong'};
+}
+
+function getScore(u){
+  const up=preds[u]||{};
+  let pts=0,exact=0,correct=0,filled=0;
+  const allM=[...Object.values(GROUPS).flatMap(g=>g.matches),...KO_ROUNDS.flatMap(r=>r.matches)];
+  allM.forEach(m=>{
+    if(up[m.id]!==undefined)filled++;
+    const s=scoreMatch(up[m.id],results[m.id]);
+    if(s){pts+=s.pts;if(s.type==='exact')exact++;if(s.pts>0)correct++;}
+  });
+  if(champs[u]&&results['CHAMPION']&&champs[u]===results['CHAMPION'])pts+=SCORING.champ;
+  return{pts,exact,correct,filled,total:104};
+}
+
+// ── LOCK: use timestamp if available, fallback = unlocked ─
+function isLocked(m){
+  const ts=TS[m.id];
+  if(!ts)return false; // KO matches: never locked until admin closes them
+  return Date.now()>=ts;
+}
+
+// ── TOAST ─────────────────────────────────────────────────
+let _tt;
+function toast(msg,type=''){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.className='show'+(type?' '+type:'');
+  clearTimeout(_tt);_tt=setTimeout(()=>t.className='',2400);
+}
+
+// ── RENDER ────────────────────────────────────────────────
+function render(){
+  const app=document.getElementById('app');if(!app)return;
+  if(!me){app.innerHTML=renderSetup();return;}
+  app.innerHTML=`
+    <div class="tabs">
+      <div class="tab ${tab==='predict'?'active':''}" onclick="setTab('predict')">Group Stage</div>
+      <div class="tab ${tab==='knockout'?'active':''}" onclick="setTab('knockout')">Knockout</div>
+      <div class="tab ${tab==='champion'?'active':''}" onclick="setTab('champion')">Champion</div>
+      <div class="tab ${tab==='leaderboard'?'active':''}" onclick="setTab('leaderboard')">Leaderboard</div>
+      <div class="tab ${tab==='scoring'?'active':''}" onclick="setTab('scoring')">Rules</div>
+      ${isAdmin?`<div class="tab ${tab==='admin'?'active':''}" onclick="setTab('admin')">⚙ Admin</div>`:''}
+    </div>
+    <div class="content">
+      ${renderUbar()}
+      ${tab==='predict'?renderPredict():''}
+      ${tab==='knockout'?renderKO():''}
+      ${tab==='champion'?renderChampion():''}
+      ${tab==='leaderboard'?renderBoard():''}
+      ${tab==='scoring'?renderRules():''}
+      ${tab==='admin'&&isAdmin?renderAdmin():''}
+    </div>`;
+}
+
+// ── SETUP SCREEN ──────────────────────────────────────────
+function renderSetup(){
+  const ex=Object.keys(users);
+
+  // The entire hero is one self-contained SVG — no CSS positioning tricks
+  // The giant "26" is an SVG text element: guaranteed visible
+  // The Trionda ball matches the actual photo: white base, red left wave,
+  // sky-blue right panel with stars, navy upper strip, green bottom, dark seams
+  const heroSVG=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 300" width="100%" style="display:block">
+    <defs>
+      <!-- sphere gradients -->
+      <radialGradient id="tbg2" cx="36%" cy="30%" r="65%">
+        <stop offset="0%" stop-color="#ffffff"/>
+        <stop offset="65%" stop-color="#f2f2f0"/>
+        <stop offset="100%" stop-color="#d8d8d2"/>
+      </radialGradient>
+      <radialGradient id="tsh2" cx="65%" cy="70%" r="50%">
+        <stop offset="0%" stop-color="rgba(0,0,0,.22)"/>
+        <stop offset="100%" stop-color="rgba(0,0,0,0)"/>
+      </radialGradient>
+      <radialGradient id="thl2" cx="28%" cy="22%" r="38%">
+        <stop offset="0%" stop-color="rgba(255,255,255,.95)"/>
+        <stop offset="100%" stop-color="rgba(255,255,255,0)"/>
+      </radialGradient>
+      <clipPath id="tclp2"><circle cx="220" cy="134" r="82"/></clipPath>
+      <!-- foil gradient -->
+      <linearGradient id="fgrad" x1="0%" x2="100%">
+        <stop offset="0%"   stop-color="#e81515"/>
+        <stop offset="30%"  stop-color="#d4a017"/>
+        <stop offset="55%"  stop-color="#12b040"/>
+        <stop offset="80%"  stop-color="#1ab0e8"/>
+        <stop offset="100%" stop-color="#d4a017"/>
+      </linearGradient>
+    </defs>
+
+    <!-- ═══ BG: dark with coloured corner shards ═══ -->
+    <rect width="440" height="300" fill="#0c0c0c"/>
+    <!-- red shard top-left -->
+    <polygon points="0,0 175,0 0,148" fill="#6a0008" opacity=".9"/>
+    <polygon points="0,0 110,0 0,90" fill="#a00010" opacity=".75"/>
+    <!-- blue shard top-right -->
+    <polygon points="440,0 240,0 440,155" fill="#081e5e" opacity=".9"/>
+    <polygon points="440,0 300,0 440,105" fill="#0d308a" opacity=".75"/>
+    <!-- green shard bottom-left -->
+    <polygon points="0,300 0,220 145,300" fill="#083a14" opacity=".85"/>
+    <!-- sky-blue shard bottom-right -->
+    <polygon points="440,300 290,300 440,215" fill="#0a6080" opacity=".75"/>
+    <!-- diagonal stripe texture overlay -->
+    <line x1="-5"  y1="72"  x2="108" y2="-5" stroke="rgba(255,255,255,.028)" stroke-width="20"/>
+    <line x1="30"  y1="100" x2="180" y2="-5" stroke="rgba(255,255,255,.022)" stroke-width="20"/>
+    <line x1="75"  y1="115" x2="260" y2="-5" stroke="rgba(255,255,255,.018)" stroke-width="20"/>
+    <line x1="210" y1="305" x2="440" y2="125" stroke="rgba(255,255,255,.02)"  stroke-width="20"/>
+    <line x1="265" y1="305" x2="440" y2="190" stroke="rgba(255,255,255,.016)" stroke-width="20"/>
+
+    <!-- ═══ GIANT "26" — the Panini centrepiece ═══ -->
+    <!-- shadow/outline layer -->
+    <text x="222" y="222"
+      font-family="'Bebas Neue','Oswald',Impact,sans-serif"
+      font-size="252" font-weight="900" letter-spacing="-10"
+      fill="none" stroke="rgba(255,255,255,.06)" stroke-width="2"
+      text-anchor="middle">26</text>
+    <!-- filled layer -->
+    <text x="220" y="220"
+      font-family="'Bebas Neue','Oswald',Impact,sans-serif"
+      font-size="252" font-weight="900" letter-spacing="-10"
+      fill="rgba(255,255,255,.06)"
+      text-anchor="middle">26</text>
+
+    <!-- ═══ CONFETTI DOTS ═══ -->
+    <circle cx="20"  cy="42"  r="4.5" fill="#e81515" opacity=".55"><animate attributeName="opacity" values=".55;.85;.55" dur="3s" repeatCount="indefinite"/></circle>
+    <circle cx="418" cy="30"  r="3"   fill="#1ab0e8" opacity=".5"><animate  attributeName="opacity" values=".5;.8;.5"   dur="4.2s" repeatCount="indefinite"/></circle>
+    <circle cx="8"   cy="220" r="3.5" fill="#12b040" opacity=".5"><animate  attributeName="opacity" values=".5;.8;.5"   dur="3.6s" repeatCount="indefinite"/></circle>
+    <circle cx="432" cy="235" r="4"   fill="#d4a017" opacity=".5"><animate  attributeName="opacity" values=".5;.82;.5"  dur="2.9s" repeatCount="indefinite"/></circle>
+    <circle cx="32"  cy="148" r="2.5" fill="#d4a017" opacity=".4"><animate  attributeName="opacity" values=".4;.72;.4"  dur="4.5s" repeatCount="indefinite"/></circle>
+    <circle cx="410" cy="145" r="2.5" fill="#e81515" opacity=".45"><animate attributeName="opacity" values=".45;.75;.45" dur="3.8s" repeatCount="indefinite"/></circle>
+    <circle cx="195" cy="12"  r="3"   fill="#1ab0e8" opacity=".4"><animate  attributeName="opacity" values=".4;.7;.4"   dur="5s"   repeatCount="indefinite"/></circle>
+    <circle cx="385" cy="70"  r="2"   fill="#12b040" opacity=".38"><animate attributeName="opacity" values=".38;.65;.38" dur="3.3s" repeatCount="indefinite"/></circle>
+    <circle cx="52"  cy="272" r="3"   fill="#1ab0e8" opacity=".42"><animate attributeName="opacity" values=".42;.7;.42"  dur="4.8s" repeatCount="indefinite"/></circle>
+    <circle cx="392" cy="278" r="2.5" fill="#e81515" opacity=".4"><animate  attributeName="opacity" values=".4;.68;.4"  dur="3.5s" repeatCount="indefinite"/></circle>
+    <circle cx="118" cy="288" r="2"   fill="#d4a017" opacity=".42"><animate attributeName="opacity" values=".42;.7;.42"  dur="4.1s" repeatCount="indefinite"/></circle>
+    <circle cx="318" cy="284" r="2"   fill="#12b040" opacity=".38"><animate attributeName="opacity" values=".38;.65;.38" dur="3.4s" repeatCount="indefinite"/></circle>
+    <circle cx="140" cy="18"  r="2.5" fill="#e81515" opacity=".38"><animate attributeName="opacity" values=".38;.65;.38" dur="4.4s" repeatCount="indefinite"/></circle>
+    <circle cx="295" cy="14"  r="2"   fill="#d4a017" opacity=".4"><animate  attributeName="opacity" values=".4;.68;.4"  dur="3.7s" repeatCount="indefinite"/></circle>
+
+    <!-- ═══ TRIONDA BALL ═══ -->
+    <!-- base sphere -->
+    <circle cx="220" cy="134" r="82" fill="url(#tbg2)"/>
+    <!-- shadow overlay -->
+    <circle cx="220" cy="134" r="82" fill="url(#tsh2)" clip-path="url(#tclp2)"/>
+
+    <!-- RED panel — left wave (matching photo: large red area left side) -->
+    <path clip-path="url(#tclp2)"
+      d="M140,80 Q152,60 168,56 Q184,54 194,66 Q202,78 200,96 Q198,112 192,124 Q184,138 172,146 Q158,152 146,148 Q134,140 132,124 Q130,108 136,94Z"
+      fill="#e81515"/>
+    <!-- adidas stripes on red (3 diagonal lines) -->
+    <path clip-path="url(#tclp2)" d="M148,72 L158,62 L161,65 L151,75Z" fill="#aa0010" opacity=".8"/>
+    <path clip-path="url(#tclp2)" d="M156,80 L166,70 L169,73 L159,83Z" fill="#aa0010" opacity=".8"/>
+    <path clip-path="url(#tclp2)" d="M164,88 L174,78 L177,81 L167,91Z" fill="#aa0010" opacity=".8"/>
+
+    <!-- NAVY BLUE panel — upper right (dark blue strip) -->
+    <path clip-path="url(#tclp2)"
+      d="M222,56 Q240,52 258,58 Q274,64 284,78 Q292,92 288,108 Q282,122 268,128 Q252,132 238,124 Q224,116 220,100 Q216,84 222,68Z"
+      fill="#1c2e9a"/>
+    <!-- diagonal line texture on navy -->
+    <line x1="228" y1="60" x2="258" y2="90" stroke="rgba(100,140,255,.25)" stroke-width="1.5" clip-path="url(#tclp2)"/>
+    <line x1="238" y1="58" x2="268" y2="88" stroke="rgba(100,140,255,.2)"  stroke-width="1.5" clip-path="url(#tclp2)"/>
+    <line x1="248" y1="58" x2="278" y2="88" stroke="rgba(100,140,255,.15)" stroke-width="1.5" clip-path="url(#tclp2)"/>
+
+    <!-- SKY BLUE panel — right, large (bright cyan-blue with stars) -->
+    <path clip-path="url(#tclp2)"
+      d="M268,128 Q286,124 298,132 Q310,142 310,158 Q310,176 298,188 Q284,200 266,202 Q248,204 236,194 Q224,182 224,166 Q224,150 238,140 Q252,130 268,128Z"
+      fill="#18b8f0"/>
+    <!-- star pattern on sky blue -->
+    <text x="264" y="162" font-size="10" fill="rgba(255,255,255,.5)" text-anchor="middle">★</text>
+    <text x="278" y="150" font-size="7"  fill="rgba(255,255,255,.4)" text-anchor="middle">★</text>
+    <text x="252" y="178" font-size="7"  fill="rgba(255,255,255,.4)" text-anchor="middle">★</text>
+    <text x="282" y="174" font-size="6"  fill="rgba(255,255,255,.35)" text-anchor="middle">★</text>
+    <!-- WC trophy + 26 badge on blue -->
+    <text x="256" y="156" font-size="9" fill="white" opacity=".8" text-anchor="middle">🏆</text>
+
+    <!-- GREEN panel — bottom (horizontal strip) -->
+    <path clip-path="url(#tclp2)"
+      d="M148,148 Q160,158 174,162 Q196,168 220,168 Q244,168 262,162 Q276,156 284,148 Q288,158 282,170 Q270,188 250,196 Q236,202 220,202 Q204,202 190,196 Q170,188 158,172 Q150,162 148,148Z"
+      fill="#12b840"/>
+    <!-- TRIONDA text on green -->
+    <text x="220" y="184" font-family="'Oswald',sans-serif" font-size="8" font-weight="700"
+      fill="white" opacity=".9" text-anchor="middle" letter-spacing="2">TRIONDA</text>
+
+    <!-- SEAMS — thick dark curved lines (4-panel construction) -->
+    <!-- main left seam dividing red from center white -->
+    <path clip-path="url(#tclp2)"
+      d="M200,56 Q204,80 202,100 Q200,120 202,140 Q204,158 200,178"
+      stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- upper seam dividing navy from white/red -->
+    <path clip-path="url(#tclp2)"
+      d="M160,62 Q186,58 210,62 Q230,66 254,62 Q272,58 290,66"
+      stroke="#111" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- right seam dividing navy from sky blue -->
+    <path clip-path="url(#tclp2)"
+      d="M284,78 Q294,100 298,120 Q302,140 296,158"
+      stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- bottom seam dividing sky blue from green -->
+    <path clip-path="url(#tclp2)"
+      d="M148,148 Q180,154 220,154 Q260,154 290,148"
+      stroke="#111" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <!-- center seam -->
+    <path clip-path="url(#tclp2)"
+      d="M200,100 Q210,110 224,112 Q238,114 250,108"
+      stroke="#333" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+
+    <!-- highlight -->
+    <circle cx="220" cy="134" r="82" fill="url(#thl2)"/>
+    <!-- outer ring -->
+    <circle cx="220" cy="134" r="82" fill="none" stroke="rgba(0,0,0,.2)" stroke-width="1"/>
+
+    <!-- ═══ TEXT BELOW BALL ═══ -->
+    <text x="220" y="234" font-family="'Bebas Neue','Oswald',sans-serif"
+      font-size="10.5" fill="#d4a017" letter-spacing="5" text-anchor="middle" opacity=".92">OFFICIAL PREDICTION LEAGUE</text>
+    <text x="220" y="258" font-family="'Bebas Neue','Oswald',sans-serif"
+      font-size="33" fill="#f2f2f2" letter-spacing="3" text-anchor="middle">WORLD CUP</text>
+    <text x="220" y="292" font-family="'Bebas Neue','Oswald',sans-serif"
+      font-size="48" fill="#e8a020" letter-spacing="-1" text-anchor="middle">2026</text>
+
+    <!-- ═══ NATION BADGES ═══ -->
+    <rect x="100" y="294" width="68" height="12" rx="1" fill="#e81515"/>
+    <text x="134" y="303.5" font-family="'Oswald',sans-serif" font-size="7" font-weight="700"
+      fill="white" letter-spacing="1" text-anchor="middle">🍁 CANADA</text>
+    <rect x="176" y="294" width="88" height="12" rx="1" fill="#1c2e9a"/>
+    <text x="220" y="303.5" font-family="'Oswald',sans-serif" font-size="7" font-weight="700"
+      fill="white" letter-spacing="1" text-anchor="middle">★ USA</text>
+    <rect x="272" y="294" width="68" height="12" rx="1" fill="#12b840"/>
+    <text x="306" y="303.5" font-family="'Oswald',sans-serif" font-size="7" font-weight="700"
+      fill="white" letter-spacing="1" text-anchor="middle">🦅 MEXICO</text>
+
+    <!-- foil bar at very bottom -->
+    <rect x="0" y="295" width="440" height="5" fill="url(#fgrad)"/>
+  </svg>`;
+
+  return`<div class="setup-wrap">
+    <div style="line-height:0">${heroSVG}</div>
+    <div style="height:4px;background:linear-gradient(90deg,#e81515,#d4a017,#12b840,#1ab0e8,#d4a017,#e81515);background-size:300% 100%;animation:foil-shimmer 3s linear infinite"></div>
+    <div class="sticker-card">
+      <div class="sticker-card-top"></div>
+      <div style="padding:1.25rem">
+        <div class="card-title">Enter the Arena</div>
+        <div class="field"><label>Your Name</label>
+          <input type="text" id="ni" placeholder="e.g. Jihad" autocomplete="off" maxlength="24" onkeydown="if(event.key==='Enter')doJoin()">
+        </div>
+        <button class="btn btn-acc" style="width:100%;justify-content:center" onclick="doJoin()">Join / Continue →</button>
+        ${ex.length?`<div class="divider"><span>or pick your name</span></div><div class="user-chips">${ex.map(u=>`<button class="chip" onclick="doLogin(${JSON.stringify(u)})">${u}</button>`).join('')}</div>`:''}
+      </div>
+    </div>
+    <div class="notice" style="margin:1rem 0 0"><strong>How to share:</strong> Everyone opens this same link and enters their name. Predictions sync live — all friends see the leaderboard in real time.</div>
+    <div style="margin-top:.75rem;text-align:center"><button class="btn btn-ghost" onclick="showAdminL()">⚙ Admin Login</button></div>
+    <div id="adm-area"></div>
+  </div>`;
+}
+
+function showAdminL(){
+  const el=document.getElementById('adm-area');if(!el)return;
+  el.innerHTML=`<div class="sticker-card" style="margin-top:.75rem">
+    <div class="sticker-card-top"></div>
+    <div style="padding:1.25rem">
+      <div class="card-title" style="color:#a78bfa;border-left-color:#a78bfa">Admin Access</div>
+      <div style="display:flex;gap:.5rem">
+        <input type="password" id="apw" placeholder="Password" style="flex:1;background:var(--surf2);border:1px solid var(--bdr2);border-radius:3px;padding:.6rem .8rem;color:var(--text);font-size:.88rem;outline:none" onkeydown="if(event.key==='Enter')doAdminL()">
+        <button class="btn btn-ghost" onclick="doAdminL()">Enter</button>
+      </div>
+    </div>
+  </div>`;
+}
+function doAdminL(){
+  const pw=document.getElementById('apw');
+  if(pw&&pw.value===ADMIN_PW){
+    isAdmin=true;
+    const ni=document.getElementById('ni');
+    if(ni&&!ni.value.trim())ni.value='Admin';
+    toast('Admin mode activated','ok');doJoin();
+  }else toast('Wrong password','err');
+}
+
+// ── USER BAR ──────────────────────────────────────────────
+function renderUbar(){
+  const s=getScore(me),pct=Math.round(s.filled/s.total*100);
+  return`<div class="ubar">
+    <div class="avatar">${me.substring(0,2).toUpperCase()}</div>
+    <div style="min-width:0">
+      <div class="uname">${me}${isAdmin?` <span class="admin-badge">admin</span>`:''}</div>
+      <div class="usub">${s.filled}/${s.total} predicted &nbsp;·&nbsp; <strong style="color:var(--accent)">${s.pts} pts</strong> &nbsp;·&nbsp; ⚡${s.exact} exact</div>
+      <div class="prog-wrap"><div class="prog-fill" style="width:${pct}%"></div></div>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:.5rem">
+      <span style="width:7px;height:7px;border-radius:50%;background:var(--green);display:block;flex-shrink:0"></span>
+      <button class="btn btn-ghost" onclick="doLogout()">Switch</button>
+    </div>
+  </div>`;
+}
+
+// ── GROUP STAGE ───────────────────────────────────────────
+function renderPredict(){
+  const up=preds[me]||{};
+  const gkeys=Object.keys(GROUPS);
+  return`<div class="fbar">${gkeys.map(g=>{
+    const done=GROUPS[g].matches.filter(m=>up[m.id]!==undefined).length;
+    return`<button class="fbtn ${grp===g?'on':''}" onclick="setGrp('${g}')">Group ${g} <span style="opacity:.5">${done}/6</span></button>`;
+  }).join('')}</div>
+  <div class="scroll-area">${renderGroupM(grp)}</div>`;
+}
+
+function renderGroupM(gk){
+  const g=GROUPS[gk],up=preds[me]||{};
+  const done=g.matches.filter(m=>up[m.id]!==undefined).length;
+  return`<div class="sec-hdr">
+    <span class="gbadge">Group ${gk}</span>
+    <h3>${g.teams.join(' · ')}</h3>
+    <span class="sec-count">${done}/6</span>
+  </div>
+  <div class="matches-list">${g.matches.map(m=>renderMC(m,up[m.id])).join('')}</div>
+  <div style="height:.75rem"></div>`;
+}
+
+function renderMC(m,pred){
+  const locked=isLocked(m),res=results[m.id],score=scoreMatch(pred,res);
+  const hv=pred!==undefined&&pred.h!==undefined?pred.h:'';
+  const av=pred!==undefined&&pred.a!==undefined?pred.a:'';
+  const hasH=hv!=='',hasA=av!=='';
+  const ptsH=score?`<span class="mc-pts ${score.type}">${score.type==='exact'?'⚡ EXACT +3':score.type==='result'?'✓ RESULT +1':'✗ MISS'}</span>`:'';
+  const resRow=res?`<div style="display:flex;align-items:center;gap:.5rem;margin-top:.45rem;padding-top:.45rem;border-top:1px solid var(--bdr)">
+    <span style="font-size:.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:.09em;font-family:'Oswald',sans-serif">Result</span>
+    <span style="font-family:'Oswald',sans-serif;font-weight:700;font-size:.92rem;color:var(--green)">${res.h} – ${res.a}</span>
+    ${ptsH}
+    ${isAdmin?`<button style="margin-left:auto;background:transparent;border:1px solid var(--bdr);border-radius:2px;padding:.1rem .35rem;font-size:.65rem;color:var(--dim);cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:.05em;text-transform:uppercase" onclick="clearRes('${m.id}')">Edit</button>`:''}
+  </div>`:'';
+  const adminRow=isAdmin&&!res?`<div class="mc-actual">
+    <span style="font-size:.65rem;color:var(--dim);text-transform:uppercase;letter-spacing:.09em;font-family:'Oswald',sans-serif;flex-shrink:0">Actual:</span>
+    <input class="asi" type="number" min="0" max="20" id="ra-h-${m.id}" placeholder="?">
+    <span style="color:var(--dim);font-size:.85rem;font-family:'Oswald',sans-serif">–</span>
+    <input class="asi" type="number" min="0" max="20" id="ra-a-${m.id}" placeholder="?">
+    <button class="btn btn-success" onclick="saveRes('${m.id}')">Save Result</button>
+  </div>`:'';
+  return`<div class="mc${locked?' locked':''}${res?' has-result':''}" id="mc-${m.id}">
+    <div class="mc-top">
+      <span class="mc-date">${m.date} · ${m.id}</span>
+      ${locked&&!res?`<span class="lock-badge">🔒 Locked</span>`:''}
+    </div>
+    <div class="mc-row">
+      <div class="team">
+        <span class="flag">${fl(m.h)}</span>
+        <span class="tname">${m.h}</span>
+      </div>
+      <div class="scores">
+        <input class="si${hasH?' hv':''}" type="number" min="0" max="20"
+          value="${hasH?hv:''}" placeholder="?" id="si-h-${m.id}"
+          ${locked?'disabled':''}
+          oninput="qS('${m.id}')">
+        <span class="sep">–</span>
+        <input class="si${hasA?' hv':''}" type="number" min="0" max="20"
+          value="${hasA?av:''}" placeholder="?" id="si-a-${m.id}"
+          ${locked?'disabled':''}
+          oninput="qS('${m.id}')">
+      </div>
+      <div class="team r">
+        <span class="flag">${fl(m.a)}</span>
+        <span class="tname">${m.a}</span>
+      </div>
+    </div>
+    <div class="mc-save" id="sv-${m.id}">✓ Saved</div>
+    ${resRow}${adminRow}
+  </div>`;
+}
+
+// ── KNOCKOUT ──────────────────────────────────────────────
+function renderKO(){
+  const up=preds[me]||{};
+  return`<div class="fbar">${KO_ROUNDS.map(r=>{
+    const done=r.matches.filter(m=>up[m.id]!==undefined).length;
+    return`<button class="fbtn ${koRound===r.id?'on':''}" onclick="setKoR('${r.id}')">${r.label} <span style="opacity:.5">${done}/${r.matches.length}</span></button>`;
+  }).join('')}</div>
+  <div class="scroll-area">${renderKoRound(koRound)}</div>`;
+}
+
+function renderKoRound(rid){
+  const round=KO_ROUNDS.find(r=>r.id===rid);if(!round)return'';
+  const up=preds[me]||{};
+  const isTbd=s=>!FLAGS[s];
+  return`<div class="ko-label"><span>${round.label}</span><span style="color:var(--muted);font-weight:400">${round.date}</span></div>
+  ${round.matches.map(m=>{
+    const pred=up[m.id],res=results[m.id],score=scoreMatch(pred,res);
+    const hv=pred?pred.h:'',av=pred?pred.a:'';
+    const koLocked=!!res; // lock KO inputs once result is confirmed
+    const ptsRow=score?`<div style="display:flex;align-items:center;gap:.4rem;margin-top:.3rem;padding-top:.3rem;border-top:1px solid var(--bdr)">
+      <span style="font-size:.65rem;color:var(--dim);font-family:'Oswald',sans-serif">Result: ${res.h}–${res.a}</span>
+      <span class="mc-pts ${score.type}">${score.type==='exact'?'⚡+3':score.type==='result'?'✓+1':'✗'}</span>
+      ${isAdmin?`<button style="margin-left:auto;background:transparent;border:1px solid var(--bdr);padding:.1rem .35rem;font-size:.65rem;color:var(--dim);cursor:pointer;font-family:'Oswald',sans-serif;text-transform:uppercase" onclick="clearRes('${m.id}')">Edit</button>`:''}
+    </div>`:'';
+    const adminRow=isAdmin&&!res?`<div style="display:flex;align-items:center;gap:.35rem;margin-top:.35rem;padding-top:.35rem;border-top:1px solid var(--bdr)">
+      <span style="font-size:.65rem;color:var(--dim);text-transform:uppercase;font-family:'Oswald',sans-serif;flex-shrink:0">Result:</span>
+      <input class="asi" type="number" min="0" max="20" id="ra-h-${m.id}" placeholder="?">
+      <span style="color:var(--dim)">–</span>
+      <input class="asi" type="number" min="0" max="20" id="ra-a-${m.id}" placeholder="?">
+      <button class="btn btn-success" style="margin-left:auto" onclick="saveRes('${m.id}')">Save</button>
+    </div>`:'';
+    return`<div class="ko-match${res?' has-result':''}${koLocked?' locked':''}">
+      <div class="ko-teams">
+        <div class="ko-team">
+          <span class="ko-flag">${isTbd(m.h)?'❓':fl(m.h)}</span>
+          <span class="ko-name" style="${isTbd(m.h)?'color:var(--dim);font-style:italic':'font-weight:600'}">${m.h}</span>
+          <input class="ko-si${hv!==''?' hv':''}" type="number" min="0" max="20"
+            value="${hv!==''?hv:''}" placeholder="?" id="si-h-${m.id}"
+            ${koLocked?'disabled':''} oninput="qS('${m.id}')">
+        </div>
+        <div class="ko-team">
+          <span class="ko-flag">${isTbd(m.a)?'❓':fl(m.a)}</span>
+          <span class="ko-name" style="${isTbd(m.a)?'color:var(--dim);font-style:italic':'font-weight:600'}">${m.a}</span>
+          <input class="ko-si${av!==''?' hv':''}" type="number" min="0" max="20"
+            value="${av!==''?av:''}" placeholder="?" id="si-a-${m.id}"
+            ${koLocked?'disabled':''} oninput="qS('${m.id}')">
+        </div>
+        ${ptsRow}${adminRow}
+      </div>
+      <div class="ko-date">${m.date}</div>
+    </div>`;
+  }).join('')}<div style="height:.5rem"></div>`;
+}
+
+// ── CHAMPION ──────────────────────────────────────────────
+function renderChampion(){
+  const myC=champs[me],actual=results['CHAMPION'];
+  return`<div class="card" style="margin-bottom:.85rem">
+    <div class="card-title">Champion Pick</div>
+    <div style="font-size:.78rem;color:var(--muted);margin-bottom:.75rem">Pick the World Cup winner. Worth <strong style="color:var(--accent)">${SCORING.champ} bonus points</strong>.</div>
+    ${myC?`<div style="background:var(--surf2);border:1px solid var(--bdr);border-left:3px solid var(--accent);border-radius:3px;padding:.55rem .9rem;display:flex;align-items:center;gap:.5rem;font-size:.88rem;margin-bottom:.75rem">
+      <span style="font-size:1.2rem">${fl(myC)}</span>
+      <span style="font-family:'Oswald',sans-serif;font-weight:600;text-transform:uppercase;letter-spacing:.04em">${myC}</span>
+      ${actual===myC?`<span style="margin-left:auto;background:rgba(34,197,94,.15);color:var(--green);padding:.15rem .5rem;border-radius:2px;font-size:.72rem;font-weight:700;font-family:'Oswald',sans-serif;letter-spacing:.06em">+${SCORING.champ} PTS 🏆</span>`:''}
+    </div>`:`<div class="notice notice-red" style="margin-bottom:.75rem"><strong>No pick yet</strong> — select a team below</div>`}
+    ${actual?`<div class="notice notice-green" style="margin-bottom:.75rem"><strong>🏆 World Champion: ${fl(actual)} ${actual}</strong>${isAdmin?` <button style="background:transparent;border:1px solid var(--bdr);border-radius:2px;padding:.1rem .4rem;font-size:.65rem;color:var(--dim);cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin-left:.5rem" onclick="clearChampR()">Edit</button>`:''}</div>`:''}
+    ${isAdmin&&!actual?`<div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.75rem;padding:.6rem .85rem;background:rgba(139,92,246,.08);border:1px solid rgba(139,92,246,.25);border-radius:3px">
+      <span style="font-size:.72rem;color:#a78bfa;text-transform:uppercase;letter-spacing:.08em;font-family:'Oswald',sans-serif;flex-shrink:0">Confirm winner:</span>
+      <select id="cws" style="flex:1;background:var(--surf2);border:1px solid var(--bdr2);border-radius:3px;padding:.35rem .5rem;color:var(--text);font-size:.82rem;outline:none">
+        <option value="">— Select team —</option>
+        ${ALL_TEAMS.map(t=>`<option value="${t}">${fl(t)} ${t}</option>`).join('')}
+      </select>
+      <button class="btn btn-success" onclick="saveChampR()">Confirm</button>
+    </div>`:''}
+    <div class="champ-grid">${ALL_TEAMS.map(t=>`<div class="ct${myC===t?' sel':''}" onclick="pickChamp(${JSON.stringify(t)})">
+      <span class="cf">${fl(t)}</span>${t}
+    </div>`).join('')}</div>
+  </div>
+  <div class="card">
+    <div class="card-title" style="margin-bottom:.65rem">All Picks</div>
+    <div style="display:flex;flex-direction:column;gap:.3rem">${Object.keys(users).length?Object.keys(users).map(u=>`
+      <div style="display:flex;align-items:center;gap:.65rem;padding:.5rem .75rem;background:var(--surf2);border-radius:3px;font-size:.85rem${u===me?';border-left:2px solid var(--accent)':''}">
+        <div class="avatar" style="width:28px;height:28px;font-size:.78rem;flex-shrink:0">${u.substring(0,2).toUpperCase()}</div>
+        <span style="font-family:'Oswald',sans-serif;font-weight:500;letter-spacing:.03em;text-transform:uppercase">${u}${u===me?' <span style="color:var(--dim);font-size:.7rem">(you)</span>':''}</span>
+        <span style="margin-left:auto">${champs[u]?`${fl(champs[u])} <span style="font-family:'Oswald',sans-serif">${champs[u]}</span>`:`<span style="color:var(--dim);font-size:.78rem">—</span>`}</span>
+      </div>`).join(''):`<div class="empty-state">No picks yet</div>`}</div>
+  </div>`;
+}
+
+// ── LEADERBOARD ───────────────────────────────────────────
+function renderBoard(){
+  const all=Object.keys(users);
+  if(!all.length)return`<div class="empty-state" style="font-size:1rem">Be the first to join!</div>`;
+  const ranked=all.map(u=>({name:u,...getScore(u)}))
+    .sort((a,b)=>b.pts-a.pts||b.exact-a.exact||b.correct-a.correct||b.filled-a.filled);
+  const hasPoints=ranked.some(u=>u.pts>0);
+  return`${!hasPoints?`<div class="notice">Leaderboard is ready — <strong>points appear once admin enters match results</strong>. Bars show prediction progress.</div>`:''}
+  <div class="lboard">${ranked.map((u,i)=>{
+    const pct=Math.round(u.filled/u.total*100);
+    const cl=i===0?'p1':i===1?'p2':i===2?'p3':'';
+    const medal=i===0?'🥇':i===1?'🥈':i===2?'🥉':i+1;
+    return`<div class="lrow ${cl} ${u.name===me?'me':''}">
+      <div class="rank ${i===0?'g':i===1?'s':i===2?'b':''}">${medal}</div>
+      <div style="min-width:0">
+        <div class="lname">${u.name}${u.name===me?` <span style="color:var(--dim);font-size:.7rem;font-weight:400">(you)</span>`:''}</div>
+        <div class="lsub">${u.filled}/104 &nbsp;·&nbsp; ⚡${u.exact} exact &nbsp;·&nbsp; ${pct}% done${champs[u.name]?` &nbsp;·&nbsp; 🏆 ${champs[u.name]}`:''}</div>
+      </div>
+      <div style="text-align:right">
+        <div class="pts-badge ${u.pts===0?'zero':''}">${u.pts}</div>
+        <div style="font-size:.68rem;color:var(--dim);margin-top:3px">${u.correct} correct</div>
+      </div>
+    </div>`;
+  }).join('')}</div>
+  <div style="margin-top:1rem;text-align:center;display:flex;gap:.5rem;justify-content:center">
+    <button class="btn btn-out" onclick="doRefresh()">↻ Refresh</button>
+  </div>
+  <div style="margin-top:.6rem;text-align:center;font-size:.68rem;color:var(--dim);font-family:'Oswald',sans-serif;letter-spacing:.07em;text-transform:uppercase">Tiebreaker: Points · Exact scores · Correct results · Matches filled</div>`;
+}
+
+// ── RULES ─────────────────────────────────────────────────
+function renderRules(){
+  return`<div class="card" style="margin-bottom:.85rem">
+    <div class="card-title">Scoring</div>
+    <div class="srow"><span class="slabel">⚡ Exact score (e.g. 2–1)</span><span class="spts">3 pts</span></div>
+    <div class="srow"><span class="slabel">✓ Correct result (W / D / L)</span><span class="spts">1 pt</span></div>
+    <div class="srow"><span class="slabel">✗ Wrong result</span><span class="spts" style="color:var(--dim)">0</span></div>
+    <div class="srow"><span class="slabel">🏆 Correct champion pick</span><span class="spts">5 pts</span></div>
+  </div>
+  <div class="card" style="margin-bottom:.85rem">
+    <div class="card-title">Tiebreaker Order</div>
+    <div class="srow"><span class="slabel">1st</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Total points</span></div>
+    <div class="srow"><span class="slabel">2nd</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Exact scores</span></div>
+    <div class="srow"><span class="slabel">3rd</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Correct results</span></div>
+    <div class="srow"><span class="slabel">4th</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Matches predicted</span></div>
+  </div>
+  <div class="card">
+    <div class="card-title">Tournament Format</div>
+    <div class="srow"><span class="slabel">Teams</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">48 teams · 12 groups (A–L)</span></div>
+    <div class="srow"><span class="slabel">Group stage</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Jun 11 – Jun 27, 2026</span></div>
+    <div class="srow"><span class="slabel">Advance</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Top 2 + 8 best 3rd-place</span></div>
+    <div class="srow"><span class="slabel">Knockout</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">R32 → R16 → QF → SF → Final</span></div>
+    <div class="srow"><span class="slabel">Final</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">Jul 19 · MetLife Stadium, NY</span></div>
+    <div class="srow"><span class="slabel">Total picks</span><span style="font-size:.82rem;font-family:'Oswald',sans-serif">104 matches</span></div>
+  </div>
+  <div class="notice" style="margin-top:.85rem">
+    <strong>Match lock:</strong> Predictions auto-lock at kick-off time. Knockout slots open immediately — fill them speculatively even before teams are confirmed.
+  </div>`;
+}
+
+// ── ADMIN PANEL ───────────────────────────────────────────
+function renderAdmin(){
+  const allM=[...Object.values(GROUPS).flatMap(g=>g.matches),...KO_ROUNDS.flatMap(r=>r.matches)];
+  const done=allM.filter(m=>results[m.id]).length;
+  return`<div class="card" style="margin-bottom:.85rem">
+    <div class="card-title">Admin Panel</div>
+    <div style="display:flex;align-items:center;gap:.5rem;margin-bottom:.6rem">
+      <span class="admin-badge">Admin</span>
+      <span style="font-size:.75rem;color:var(--muted)">${done}/${allM.length} results entered</span>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:.75rem;line-height:1.55">Enter actual scores directly on match cards in the Group Stage and Knockout tabs. Points update instantly for all players.</div>
+    ${done>0?`<div class="notice notice-green"><strong>${done} results confirmed</strong> — leaderboard shows live points.</div>`:''}
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <button class="btn btn-out" onclick="setTab('predict')">Group Stage →</button>
+      <button class="btn btn-out" onclick="setTab('knockout')">Knockout →</button>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:.85rem">
+    <div class="card-title">World Cup Champion</div>
+    ${results['CHAMPION']?
+      `<div class="notice notice-green"><strong>🏆 ${fl(results['CHAMPION'])} ${results['CHAMPION']}</strong>
+       <button style="background:transparent;border:1px solid var(--bdr);border-radius:2px;padding:.1rem .4rem;font-size:.65rem;color:var(--dim);cursor:pointer;font-family:'Oswald',sans-serif;letter-spacing:.05em;text-transform:uppercase;margin-left:.5rem" onclick="clearChampR()">Edit</button>
+      </div>`:
+      `<div style="display:flex;align-items:center;gap:.5rem">
+        <select id="adm-cs" style="flex:1;background:var(--surf2);border:1px solid var(--bdr2);border-radius:3px;padding:.55rem .7rem;color:var(--text);font-size:.85rem;outline:none">
+          <option value="">— Select winner —</option>
+          ${ALL_TEAMS.map(t=>`<option value="${t}">${fl(t)} ${t}</option>`).join('')}
+        </select>
+        <button class="btn btn-success" onclick="saveChampAdm()">Confirm</button>
+      </div>`}
+  </div>
+  <div class="card">
+    <div class="card-title" style="color:var(--red);border-left-color:var(--red)">Danger Zone</div>
+    <button class="btn btn-danger" onclick="if(confirm('Reset ALL results? Cannot be undone.'))clearAllRes()">Reset All Results</button>
+  </div>`;
+}
+
+// ── ACTIONS ───────────────────────────────────────────────
+async function doJoin(){
+  const ni=document.getElementById('ni');
+  const name=(ni?ni.value:'').trim();
+  if(name.length<2){toast('Enter at least 2 characters','err');return;}
+  me=name;await loadAll();
+  if(!users[name])users[name]={joined:new Date().toISOString()};
+  await setKey(SK_USERS,users);
+  tab='predict';render();toast('Welcome, '+name+' ⚽','ok');
+}
+async function doLogin(name){me=name;await loadAll();tab='predict';render();toast('Welcome back, '+name,'ok');}
+function doLogout(){me=null;isAdmin=false;render();}
+function setTab(t){tab=t;render();}
+function setGrp(g){grp=g;render();}
+function setKoR(r){koRound=r;render();}
+
+// Debounced save — no re-render, just updates border class + saved indicator
+function qS(mid){
+  const hEl=document.getElementById('si-h-'+mid),aEl=document.getElementById('si-a-'+mid);
+  if(hEl)hEl.classList.toggle('hv',hEl.value!=='');
+  if(aEl)aEl.classList.toggle('hv',aEl.value!=='');
+  clearTimeout(saveQ[mid]);
+  saveQ[mid]=setTimeout(async()=>{
+    const h=document.getElementById('si-h-'+mid),a=document.getElementById('si-a-'+mid);
+    if(!h||!a||h.value===''||a.value==='')return;
+    if(!preds[me])preds[me]={};
+    preds[me][mid]={h:parseInt(h.value),a:parseInt(a.value)};
+    try{
+      await window.storage.set(SK_PREDS,JSON.stringify(preds),true);
+      const sv=document.getElementById('sv-'+mid);
+      if(sv){sv.classList.add('show');setTimeout(()=>sv.classList.remove('show'),1500);}
+    }catch{toast('Save error','err');}
+  },700);
+}
+
+async function pickChamp(team){
+  champs[me]=team;await setKey(SK_CHAMPS,champs);
+  toast('Champion: '+team,'ok');render();
+}
+async function saveRes(mid){
+  const h=document.getElementById('ra-h-'+mid),a=document.getElementById('ra-a-'+mid);
+  if(!h||!a||h.value===''||a.value===''){toast('Enter both scores','err');return;}
+  results[mid]={h:parseInt(h.value),a:parseInt(a.value)};
+  await setKey(SK_RESULTS,results);toast('Result: '+h.value+'–'+a.value+' saved','ok');render();
+}
+async function clearRes(mid){delete results[mid];await setKey(SK_RESULTS,results);render();}
+async function clearAllRes(){results={};await setKey(SK_RESULTS,results);toast('All results cleared','ok');render();}
+async function saveChampR(){
+  const s=document.getElementById('cws');if(!s||!s.value){toast('Select a team','err');return;}
+  results['CHAMPION']=s.value;await setKey(SK_RESULTS,results);toast('Champion: '+s.value,'ok');render();
+}
+async function saveChampAdm(){
+  const s=document.getElementById('adm-cs');if(!s||!s.value){toast('Select a team','err');return;}
+  results['CHAMPION']=s.value;await setKey(SK_RESULTS,results);toast('Champion confirmed: '+s.value,'ok');render();
+}
+async function clearChampR(){delete results['CHAMPION'];await setKey(SK_RESULTS,results);render();}
+async function doRefresh(){await loadAll();render();toast('Refreshed ✓','ok');}
+
+(async()=>{await loadAll();render();})();
+</script>
+</body>
+</html>
